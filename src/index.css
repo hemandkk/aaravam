@@ -1,0 +1,14 @@
+@import "tailwindcss";
+
+:root {
+
+  --brand-primary: #01499E;      /* Arch pillars, primary CTAs, headings */
+  --brand-primary-dark: #003578; /* Hover states, footer backdrop */
+  --brand-accent: #02B3DF;       /* Active tabs, timeline markers, accents */
+  --brand-sky: #9BDFVB;          /* Subtle borders, badges, wave accents */
+  --surface-tint: #EEF0FD;       /* Form cards, summary boxes, alt bands */
+  --surface-white: #FFFFFF;      /* Hero banner surface, modal/card base */
+  --ink-primary: #0F2342;        /* High-contrast body text on light surfaces */
+  --ink-muted: #4A607A;          /* Secondary labels, captions */
+
+}
