@@ -931,8 +931,8 @@ const handleSubmitRegistration = async () => {
                 icon: HeartPulse,
                 accent: 'bg-[#b58b35]',
                 tag: 'Knowledge',
-                title: 'Medical Expo',
-                desc: 'Explore the latest innovations, advancements, and developments in healthcare through an engaging showcase of medical knowledge and technology.'
+                title: 'Expo & Innovation',
+                desc: 'Explore an exciting showcase of products, innovations, and services from leading brands and organisations. Discover new ideas, interact with exhibitors, and experience a vibrant exhibition space at AARAVAM 2027.'
               },
               {
                 icon: Music,
