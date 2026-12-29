@@ -32,7 +32,9 @@ import {
   ShieldCheck,
   Loader2,
   Leaf,
-  Drumstick
+  Drumstick,
+  Drama,
+  HeartPulse
 } from 'lucide-react';
 import { FaInstagram } from "react-icons/fa";
 import {districts as KERALA_DISTRICTS} from './constants/districts'
@@ -917,6 +919,20 @@ const handleSubmitRegistration = async () => {
                 tag: 'Knowledge & Competition',
                 title: 'Amrithakiranam Medi IQ Quiz Finale',
                 desc: 'Witness the sharpest medical minds compete in the thrilling Grand Finale of the statewide medical quiz.'
+              },
+              { 
+                icon: Drama,
+                accent: 'bg-[#b58b35]',
+                tag: 'Entertainment',
+                title: 'Play, Fun & Sports',
+                desc: 'A world of fun for kids and adults with exciting entertainment, interactive games, and sporting activities Something for everyone to enjoy.'
+              },
+              {
+                icon: HeartPulse,
+                accent: 'bg-[#b58b35]',
+                tag: 'Knowledge',
+                title: 'Medical Expo',
+                desc: 'Explore the latest innovations, advancements, and developments in healthcare through an engaging showcase of medical knowledge and technology.'
               },
               {
                 icon: Music,
@@ -2149,8 +2165,37 @@ const handleSubmitRegistration = async () => {
           </div>
         </div>
       </section>
+      
 
-      {/* 7. FOOTER */}
+      {/* Accommodation & Backwater Experiences */}
+
+      <section id="about" className="py-20 sm:py-24 px-4 sm:px-6 lg:px-8 bg-[#EEF0FD]">
+        <div className="max-w-7xl mx-auto">
+          <div className="text-center max-w-3xl mx-auto mb-8">
+            <span className="inline-block px-4 py-1 rounded-full bg-[#01499E]/10 text-[#01499E] text-xs font-bold tracking-[0.2em] uppercase mb-3">
+              Accommodation & Backwater Experiences
+
+            </span>
+            <h2 className="font-display text-3xl sm:text-4xl font-bold text-[#01499E] mb-3">
+              Experience the Beauty of Kerala – Alleppey’s Backwaters
+            </h2>
+            <p className="font-malayalam text-xl sm:text-2xl font-bold text-[#003578] mb-5">
+              Make your Aaravam 2027 visit even more memorable!
+
+            </p>
+            <p className="text-[#0F2342]/80 text-base sm:text-lg leading-relaxed">
+              We have partnered with a dedicated travel and hospitality agency to facilitate comfortable accommodation arrangements and curated tourism experiences for our members and family.
+            </p>
+            <p>
+            <p>For bookings and enquiries:</p>
+            <h3> <strong>Fortex travels</strong> </h3>
+            Contact Number: +91 98470 54119
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* 8. FOOTER */}
       <footer className="bg-[#00285A] text-[#EEF0FD] border-t-4 border-[#02B3DF] py-12 px-4 sm:px-6 lg:px-8">
         <div className="max-w-5xl mx-auto text-center flex flex-col items-center">
 <div className="rounded-2xl bg-white border border-[#9BDEFB]/50 backdrop-blur-sm shadow-xl mb-3">
