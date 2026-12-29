@@ -716,13 +716,13 @@ const handleSubmitRegistration = async () => {
      {/* 2. FULL-SCREEN HERO SECTION */}
       <section
         id="hero"
-        className="relative min-h-screen flex items-center justify-center overflow-hidden bg-[#00285A] pt-24 pb-16 px-4 sm:px-6 lg:px-8 text-white"
+        className="relative min-h-screen flex items-center justify-center overflow-hidden pt-24 pb-16 px-4 sm:px-6 lg:px-8 text-white"
       >
         {/* Responsive Background Images (Mobile -> Desktop) */}
         <picture className="pointer-events-none absolute inset-0 h-full w-full">
           <source
             media="(min-width: 768px)"
-            srcSet={`${import.meta.env.BASE_URL}1200x400.jpeg`}
+            srcSet={`${import.meta.env.BASE_URL}bg-snake.jpeg`}
           />
           <img
             src={`${import.meta.env.BASE_URL}${encodeURIComponent('360x120.jpeg')}`}
@@ -752,58 +752,15 @@ const handleSubmitRegistration = async () => {
         <div className="hidden lg:block absolute bottom-10 left-8 w-20 h-20 border-b-2 border-l-2 border-[#9BDEFB]/40 rounded-bl-xl pointer-events-none" />
         <div className="hidden lg:block absolute bottom-10 right-8 w-20 h-20 border-b-2 border-r-2 border-[#9BDEFB]/40 rounded-br-xl pointer-events-none" />
 
+        
+      </section>
+
+
+      <section
+        id="hero1"
+        className="relative min-h-75vh flex items-center justify-center overflow-hidden bg-[#00285A] pt-24 pb-16 px-4 sm:px-6 lg:px-8 text-white"
+      >
         <div className="relative z-10 max-w-5xl mx-auto text-center">
-          {/* Official Emblem + Presenter Label */}
-          <div className="inline-flex flex-col items-center mb-5">
-            <div className="p-2.5 rounded-2xl bg-white border border-[#9BDEFB]/50 backdrop-blur-sm shadow-xl mb-3">
-              <img
-                src={`${import.meta.env.BASE_URL}logos-kgmoa.svg`}
-                alt="KGMOA"
-                className="mx-auto block h-16 w-16 sm:h-20 sm:w-20 object-contain"
-                onError={(e) => {
-                  e.currentTarget.closest('div')?.classList.add('hidden');
-                }}
-              />
-            </div>
-            <span className="text-xs sm:text-sm font-bold tracking-[0.32em] uppercase text-[#9BDEFB]">
-              KGMOA PRESENTS
-            </span>
-          </div>
-
-          {/* Malayalam + English Title */}
-          <div className="mb-6">
-            <h1 className="font-malayalam text-4xl sm:text-6xl md:text-7xl font-extrabold text-white drop-shadow-md leading-tight mb-2">
-              ആരവം
-            </h1>
-            <div className="flex items-center justify-center gap-4 my-1">
-              <span className="h-[1.5px] w-10 sm:w-20 bg-gradient-to-r from-transparent to-[#02B3DF]" />
-              <span className="font-display text-2xl sm:text-4xl md:text-5xl font-bold tracking-[0.14em] text-[#9BDEFB]">
-                AARAVAM 2027
-              </span>
-              <span className="h-[1.5px] w-10 sm:w-20 bg-gradient-to-l from-transparent to-[#02B3DF]" />
-            </div>
-          </div>
-
-          {/* Single Official Logo Lockup */}
-          <div className="mx-auto mb-7 w-full max-w-xl rounded-2xl border border-[#9BDEFB]/80 bg-white px-6 py-5 shadow-2xl">
-            <img
-              src={`${import.meta.env.BASE_URL}logos-aaravam.svg`}
-              alt="അറുപതിന്റെ ആരവം – KGMOA 60th State Annual Conference"
-              className="mx-auto block max-h-56 w-auto object-contain scale-200"
-              onError={(e) => {
-                e.currentTarget.closest('div')?.classList.add('hidden');
-              }}
-            />
-          </div>
-
-          {/* Conference Subtitle */}
-          <p className="text-sm sm:text-lg font-semibold uppercase tracking-[0.22em] text-white mb-2">
-            60th State Annual Conference
-          </p>
-          <p className="text-xs sm:text-sm uppercase tracking-[0.16em] text-[#9BDEFB] mb-6 max-w-2xl mx-auto">
-            Kerala Government Medical Officers&apos; Association
-          </p>
-
           {/* Date & Venue Pills */}
           <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-5 mb-8">
             <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/10 border border-[#9BDEFB]/40 backdrop-blur-sm text-white text-sm font-medium">
@@ -867,9 +824,8 @@ const handleSubmitRegistration = async () => {
             Hosted by KGMOA Pathanamthitta
           </p>
         </div>
-      </section>
-
-
+      </section> 
+      
       <KasavuBorder />
 
       {/* 3. ABOUT THE KGMOA AND CONFERENCE SECTION */}
