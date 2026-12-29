@@ -544,14 +544,14 @@ const handleSubmitRegistration = async () => {
   const day1Hall1 = [
     { time: '7:30 AM', title: 'Registration & Breakfast', icon: Coffee },
     { time: '8:00 AM', title: 'Flag Hoisting', icon: Flag },
-    { time: '8:30 AM – 11:00 PM', title: 'Dr. K. Venugopalan Memorial CME', icon: BookOpen, highlight: true },
+    { time: '8:30 AM – 11:00 AM', title: 'Dr. K. Venugopalan Memorial CME', icon: BookOpen, highlight: true },
     {
-      time: '11:00 AM – 12:00 AM',
+      time: '11:00 AM – 12:00 PM',
       title: 'State Annual Conference Inauguration Ceremony',
       icon: Sparkles,
       highlight: true
     },
-    { time: '12:00 AM – 01:00 PM', title: 'CME', icon: BookOpen, highlight: true },
+    { time: '12:00 PM – 01:00 PM', title: 'CME', icon: BookOpen, highlight: true },
     { time: '1:00 PM – 1:30 PM', title: 'Lunch', icon: Utensils },
     { time: '1:30 AM –  2:30 PM', title: 'CME', icon: BookOpen, highlight: true },
 
@@ -576,9 +576,9 @@ const handleSubmitRegistration = async () => {
   ];
 
   const day2Hall1 = [
-    { time: '8:30 AM – 11:30 AM', title: 'Annual General Body Meeting Continues', icon: Users },
+    { time: '8:30 AM – 12:00 PM', title: 'Annual General Body Meeting Continues', icon: Users },
     {
-      time: '11:30 AM',
+      time: '12:00 PM',
       title: 'Installation of New Office Bearers & Public Function Inauguration Ceremony',
       icon: Sparkles,
       highlight: true
@@ -712,7 +712,7 @@ const handleSubmitRegistration = async () => {
       </header>
 
 
-      {/* 2. FULL-SCREEN HERO SECTION */}
+     
      {/* 2. FULL-SCREEN HERO SECTION */}
       <section
         id="hero"
@@ -869,6 +869,7 @@ const handleSubmitRegistration = async () => {
         </div>
       </section>
 
+
       <KasavuBorder />
 
       {/* 3. ABOUT THE KGMOA AND CONFERENCE SECTION */}
@@ -880,8 +881,10 @@ const handleSubmitRegistration = async () => {
             </span>
 
             <p className="text-[#0F2342]/80 text-base sm:text-lg leading-relaxed">
-              <strong>The Kerala Government Medical Officers&apos; Association</strong>, is the sole recognized doctors' association within the Government Health Services Department, Kerala.{' '}
-              <strong>Established in 1996</strong>, KGMOA today represents a membership of around 6,000 doctors.
+
+
+              Since its inception in 1966, the <strong>Kerala Government Medical Officer&apos;s Association (KGMOA)</strong> has been a strong and collective voice of doctors serving in Kerala’s Government Health Services Department. With around 6,000 members across the state, KGMOA upholds a six-decade legacy of professional solidarity, members welfare and commitment to public healthcare, guided by its motto, “For the Members, For the Society.”
+
             </p>
           </div>
 
@@ -897,14 +900,14 @@ const handleSubmitRegistration = async () => {
             </p>
             <p className="text-[#0F2342]/80 text-base sm:text-lg leading-relaxed">
               Welcome to <strong>AARAVAM 2027</strong>, the prestigious 60th State Annual Conference of the{' '}
-              <strong>Kerala Government Medical Officers&apos; Association</strong>, proudly hosted by{' '}
+              <strong>Kerala Government Medical Officer&apos;s Association</strong>, proudly hosted by{' '}
               <strong>KGMOA Pathanamthitta</strong> at the Vijaya International Convention Centre, Thiruvalla.
               Join medical officers from across all 14 districts for two enriching days of academic sessions,
               professional discussions, association activities, and vibrant cultural celebrations.
             </p>
           </div>
 
-          {/* 4 Sleek Feature Cards */}
+          {/* 6 Sleek Feature Cards */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
             {[
               {
@@ -919,7 +922,7 @@ const handleSubmitRegistration = async () => {
                 accent: 'bg-[#003578]',
                 tag: 'Policy & Leadership',
                 title: 'State Annual General Body Meeting',
-                desc: 'Shape the future of public healthcare in Kerala through deliberations, association policies, and leadership installation.'
+                desc: 'State Annual General body meeting, Public function, Installation of new office bearers.'
               },
               {
                 icon: Trophy,
@@ -2230,7 +2233,7 @@ const handleSubmitRegistration = async () => {
             60th State Annual Conference
           </p>
           <p className="text-sm text-[#EEF0FD]/80 max-w-xl mb-1">
-            Kerala Government Medical Officers&apos; Association
+            Kerala Government Medical Officer&apos;s Association
           </p>
           <p className="text-xs sm:text-sm text-[#02B3DF]/90 mb-4">
             23–24 January 2027 · Vijaya International Convention Centre, Thiruvalla
