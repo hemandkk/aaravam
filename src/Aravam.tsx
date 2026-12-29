@@ -34,10 +34,12 @@ import {
   Leaf,
   Drumstick,
   Drama,
-  HeartPulse
+  HeartPulse,
 } from 'lucide-react';
 import { FaInstagram } from "react-icons/fa";
 import {districts as KERALA_DISTRICTS} from './constants/districts'
+import {VenueLocationSection} from './components/registration/VenueLocationSection'
+import {OrganisingCommitteeSection} from './components/registration/OrganisingCommitte'
 // All 14 Kerala Districts
 const EVENT_ID = 3;
 const FORM_VERSION = 1;
@@ -649,6 +651,8 @@ const handleSubmitRegistration = async () => {
               { label: 'About', id: 'about' },
               { label: 'Programme', id: 'programme' },
               { label: 'Register', id: 'registration' },
+               {label: 'Organising Team', id:'committee'},
+              {label: 'Venue', id:'venue'},
               { label: 'Contact', id: 'contact' }
             ].map((item) => (
               <button
@@ -685,6 +689,8 @@ const handleSubmitRegistration = async () => {
               { label: 'About', id: 'about' },
               { label: 'Programme', id: 'programme' },
               { label: 'Register', id: 'registration' },
+               {label: 'Organising Team', id:'committee'},
+               {label: 'Venue', id:'venue'},
               { label: 'Contact', id: 'contact' }
             ].map((item) => (
               <button
@@ -2112,8 +2118,11 @@ const handleSubmitRegistration = async () => {
           </div>
         </div>
       </section>
+      
+      {/* 6. Committee */}
 
-      {/* 6. CONTACT SECTION */}
+      <OrganisingCommitteeSection />
+      {/* 7. CONTACT SECTION */}
       <section id="contact" className="py-16 sm:py-20 px-4 sm:px-6 lg:px-8 bg-[#f7efe0] border-t border-[#02B3DF]/25">
         <div className="max-w-5xl mx-auto text-center">
           <span className="inline-block px-4 py-1 rounded-full bg-[#01499E]/10 text-[#01499E] text-xs font-bold tracking-[0.2em] uppercase mb-3">
@@ -2195,7 +2204,10 @@ const handleSubmitRegistration = async () => {
         </div>
       </section>
 
-      {/* 8. FOOTER */}
+      {/* 8. Venue */}
+
+      <VenueLocationSection />
+      {/* 9. FOOTER */}
       <footer className="bg-[#00285A] text-[#EEF0FD] border-t-4 border-[#02B3DF] py-12 px-4 sm:px-6 lg:px-8">
         <div className="max-w-5xl mx-auto text-center flex flex-col items-center">
 <div className="rounded-2xl bg-white border border-[#9BDEFB]/50 backdrop-blur-sm shadow-xl mb-3">
