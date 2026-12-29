@@ -21,8 +21,8 @@ const COMMITTEE_WINGS: CommitteeWing[] = [
     title: 'Chief Patrons & Advisory',
     subtitle: 'State & District Leadership',
     members: [
-      { id: 'p1', name: 'Dr. Sunil Kumar P K', designation: 'State president', photoUrl: '/committee/p1.webp' },
-      { id: 'p2', name: 'Dr. Jobin G Joseph', designation: 'State General secretary', photoUrl: '/committee/p2.webp' },
+      { id: 'p1', name: 'Dr. Sunil P K', designation: 'State president', photoUrl: '/committee/p1.webp' },
+      { id: 'p2', name: 'Dr. Jobin G Joseph', designation: 'State secretary', photoUrl: '/committee/p2.webp' },
       { id: 'p3', name: 'Dr. Anoop V S', designation: 'State Treasurer', photoUrl: '/committee/p3.webp' },
       { id: 'p4', name: 'Dr. Muraleedharan M', designation: 'Managing Editor', photoUrl: '/committee/p4.webp' },
     ],

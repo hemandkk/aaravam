@@ -592,8 +592,254 @@ const handleSubmitRegistration = async () => {
     { title: 'Vote of Thanks', icon: HeartHandshake }
   ];
 
+
+
+  const handlePrintConfirmation = () => {
+  const printWindow = window.open("", "_blank", "width=900,height=700");
+
+  if (!printWindow) {
+    alert("Please allow pop-ups to print your confirmation.");
+    return;
+  }
+
+  printWindow.document.write(`
+    <!DOCTYPE html>
+    <html>
+    <head>
+      <title>AARAVAM 2027 - Registration Confirmation</title>
+
+      <style>
+        @page {
+          size: A4;
+          margin: 15mm;
+        }
+
+        * {
+          box-sizing: border-box;
+        }
+
+        body {
+          font-family: Arial, sans-serif;
+          color: #0F2342;
+          margin: 0;
+          padding: 0;
+          background: white;
+          font-size: 14px;
+          line-height: 1.6;
+        }
+
+        .container {
+          width: 100%;
+          max-width: 700px;
+          margin: 0 auto;
+          padding: 20px;
+        }
+
+        .header {
+          text-align: center;
+          margin-bottom: 30px;
+          border-bottom: 2px solid #01499E;
+          padding-bottom: 20px;
+        }
+
+        .header h1 {
+          color: #01499E;
+          font-size: 28px;
+          margin: 0 0 8px;
+        }
+
+        .header p {
+          margin: 0;
+          color: #555;
+        }
+
+        .success-icon {
+          width: 55px;
+          height: 55px;
+          border-radius: 50%;
+          background: #e6f4ea;
+          color: #16803c;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          font-size: 30px;
+          margin: 0 auto 15px;
+        }
+
+        .thank-you {
+          text-align: center;
+          margin-bottom: 25px;
+        }
+
+        .thank-you h2 {
+          color: #01499E;
+          font-size: 22px;
+          margin-bottom: 8px;
+        }
+
+        .thank-you p {
+          color: #555;
+          margin: 0;
+        }
+
+        .reference {
+          text-align: center;
+          background: #EEF0FD;
+          border: 2px solid #02B3DF;
+          border-radius: 12px;
+          padding: 18px;
+          margin: 25px 0;
+        }
+
+        .reference-label {
+          font-size: 11px;
+          font-weight: bold;
+          letter-spacing: 2px;
+          color: #01499E;
+          text-transform: uppercase;
+          margin-bottom: 5px;
+        }
+
+        .reference-number {
+          font-size: 28px;
+          font-weight: bold;
+          color: #003578;
+          letter-spacing: 2px;
+        }
+
+        .details {
+          border: 1px solid #ddd;
+          border-radius: 12px;
+          padding: 20px;
+          background: #f9fafb;
+          margin-top: 25px;
+        }
+
+        .details h3 {
+          color: #01499E;
+          margin: 0 0 15px;
+          font-size: 17px;
+        }
+
+        .detail-row {
+          padding: 9px 0;
+          border-bottom: 1px solid #e5e7eb;
+        }
+
+        .detail-row:last-child {
+          border-bottom: none;
+        }
+
+        .detail-row strong {
+          color: #003578;
+        }
+
+        .footer {
+          text-align: center;
+          margin-top: 35px;
+          padding-top: 15px;
+          border-top: 1px solid #ddd;
+          color: #777;
+          font-size: 12px;
+        }
+
+        @media print {
+          body {
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+          }
+        }
+      </style>
+    </head>
+
+    <body>
+
+      <div class="container">
+
+        <div class="header">
+          <h1>AARAVAM 2027</h1>
+          <p>Registration Confirmation</p>
+        </div>
+
+        <div class="thank-you">
+          <div class="success-icon">✓</div>
+
+          <h2>Thank you for registering!</h2>
+
+          <p>
+            Your registration details have been successfully recorded.
+            Please save your reference number for future correspondence.
+          </p>
+        </div>
+
+        <div class="reference">
+          <div class="reference-label">
+            Registration Reference Number
+          </div>
+
+          <div class="reference-number">
+            ${registrationRef}
+          </div>
+        </div>
+
+        <div class="details">
+
+          <h3>Registration Details</h3>
+
+          <div class="detail-row">
+            <strong>Primary Member:</strong>
+            ${memberInfo.name} (${memberInfo.district})
+          </div>
+
+          <div class="detail-row">
+            <strong>PEN / KMC:</strong>
+            ${memberInfo.penNumber} / ${memberInfo.kmcNumber}
+          </div>
+
+          <div class="detail-row">
+            <strong>Total :</strong>
+            ${1 + accompanyingCount} Person(s)
+          </div>
+
+          <div class="detail-row">
+            <strong>Arrival:</strong>
+            ${arrivalInfo.date} via ${arrivalInfo.mode}
+          </div>
+
+          <div class="detail-row">
+            <strong>Primary Food Preference:</strong>
+            ${primaryFood}
+          </div>
+
+        </div>
+
+        <div class="footer">
+          AARAVAM 2027 | Registration Confirmation
+        </div>
+
+      </div>
+
+      <script>
+        window.onload = function() {
+          window.focus();
+          window.print();
+        };
+
+        window.onafterprint = function() {
+          window.close();
+        };
+      <\/script>
+
+    </body>
+    </html>
+  `);
+
+  printWindow.document.close();
+};
+
+
   return (
-    <div
+    <div id="main-app"
       className="min-h-screen bg-[#EEF0FD] text-[#0F2342] selection:bg-[#02B3DF]/30 selection:text-[#01499E]"
       style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
     >
@@ -722,7 +968,7 @@ const handleSubmitRegistration = async () => {
         <picture className="pointer-events-none absolute inset-0 h-full w-full">
           <source
             media="(min-width: 768px)"
-            srcSet={`${import.meta.env.BASE_URL}bg-snake.jpeg`}
+            srcSet={`${import.meta.env.BASE_URL}snake-bg.png`}
           />
           <img
             src={`${import.meta.env.BASE_URL}${encodeURIComponent('360x120.jpeg')}`}
@@ -738,7 +984,7 @@ const handleSubmitRegistration = async () => {
           className="pointer-events-none absolute inset-0"
           style={{
             background:
-              'radial-gradient(circle at center, rgba(0, 0, 0, 0.25) 0%, rgba(0, 20, 48, 0.72) 100%)',
+              'radial-gradient(circle, rgba(0, 0, 0, 2.25) 0%, rgb(184 205 236 / 20%) 0%)',
           }}
         />
 
@@ -877,8 +1123,8 @@ const handleSubmitRegistration = async () => {
                 icon: Users,
                 accent: 'bg-[#003578]',
                 tag: 'Policy & Leadership',
-                title: 'State Annual General Body Meeting',
-                desc: 'State Annual General body meeting, Public function, Installation of new office bearers.'
+                title: 'State Annual General Body Meeting, Public function, Installation of new office bearers.',
+                desc: 'Shape the future of public healthcare in Kerala through deliberations, association policies, and leadership installation.'
               },
               {
                 icon: Trophy,
@@ -904,7 +1150,7 @@ const handleSubmitRegistration = async () => {
               {
                 icon: Music,
                 accent: 'bg-[#01499E]',
-                tag: 'Fellowship & Culture',
+                tag: 'Culture',
                 title: 'Music Night & Gala Banquet',
                 desc: 'Celebrate unity and Kerala’s rich cultural heritage with an unforgettable evening of music, performances, and dining.'
               }
@@ -2030,7 +2276,7 @@ const handleSubmitRegistration = async () => {
 
             {/* STEP 5: CONFIRMATION SCREEN */}
             {currentStep === 5 && (
-              <div className="p-8 sm:p-12 text-center">
+              <div id="registration-confirmation" className="p-8 sm:p-12 text-center">
                 <div className="w-16 h-16 rounded-full bg-[#003578]/10 text-[#003578] flex items-center justify-center mx-auto mb-5">
                   <CheckCircle2 className="w-10 h-10" />
                 </div>
@@ -2054,14 +2300,14 @@ const handleSubmitRegistration = async () => {
                 <div className="max-w-xl mx-auto text-left rounded-2xl border border-gray-200 bg-gray-50/70 p-6 mb-8 space-y-2 text-sm">
                   <p><strong>Primary Member:</strong> {memberInfo.name} ({memberInfo.district})</p>
                   <p><strong>PEN / KMC:</strong> {memberInfo.penNumber} / {memberInfo.kmcNumber}</p>
-                  <p><strong>Total accompanying persons :</strong> {1 + accompanyingCount} Person(s)</p>
+                  <p><strong>Total :</strong> {1 + accompanyingCount} Person(s)</p>
                   <p><strong>Arrival:</strong> {arrivalInfo.date} via {arrivalInfo.mode}</p>
                   <p><strong>Primary Food Preference:</strong> {primaryFood}</p>
                 </div>
 
                 <div className="flex flex-col sm:flex-row items-center justify-center gap-3 no-print">
                   <button
-                    onClick={() => window.print()}
+                    onClick={handlePrintConfirmation}
                     className="w-full sm:w-auto px-6 py-3 rounded-xl bg-[#003578] text-[#EEF0FD] font-bold text-sm hover:bg-[#123d33] transition flex items-center justify-center gap-2"
                   >
                     <Printer className="w-4 h-4" />
@@ -2147,14 +2393,13 @@ const handleSubmitRegistration = async () => {
 
             </span>
             <h2 className="font-display text-3xl sm:text-4xl font-bold text-[#01499E] mb-3">
-              Experience the Beauty of Kerala – Alleppey’s Backwaters
+              Accommodation & Kerala Tourism Experiences
             </h2>
             <p className="font-malayalam text-xl sm:text-2xl font-bold text-[#003578] mb-5">
-              Make your Aaravam 2027 visit even more memorable!
-
+             Make Your Aaravam 2027 Visit Comfortable and Memorable!
             </p>
             <p className="text-[#0F2342]/80 text-base sm:text-lg leading-relaxed">
-              We have partnered with a dedicated travel and hospitality agency to facilitate comfortable accommodation arrangements and curated tourism experiences for our members and family.
+              Our travel partner, Fortex Travels, facilitates convenient accommodation bookings for delegates and their families, along with curated tourism experiences, including memorable trips to the beautiful Alleppey backwaters
             </p>
             <p>
             <p>For bookings and enquiries:</p>
