@@ -1,4 +1,4 @@
-import { supabase } from '../lib/supabase';
+/* //import { supabase } from '../lib/supabase';
 
 import type {
   RegistrationFormData,
@@ -33,3 +33,4 @@ export async function submitRegistration(
   return result;
 
 }
+ */

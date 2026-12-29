@@ -37,80 +37,17 @@ import {
 import { FaInstagram } from "react-icons/fa";
 import {districts as KERALA_DISTRICTS} from './constants/districts'
 // All 14 Kerala Districts
+const EVENT_ID = 3;
+const FORM_VERSION = 1;
 
-const COLOR_THEMES = {'medium':'#0596b1' , 'lite':'#b6e0eb', dark:'#134a86'}
-const RELATIONSHIPS = ['Spouse', 'Children', 'Parents'];
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
+
+
+
+const COLOR_THEMES = {'medium':'#0596b1' , 'lite':'#b6e0eb', dark:'#134a86', yellow:'#d5a43d'}
+const RELATIONSHIPS = ['Spouse', 'Children', 'Others'];
 const ARRIVAL_MODES = ['Train', 'Flight', 'Bus', 'Private Vehicle', 'Other'];
 
-// Custom SVG Emblem inspired by the official KGMOA logo (Caduceus + Scales of Justice + Banner)
-const KgmoaEmblem = ({ className = 'w-12 h-12', color = '#02B3DF', textColor = '#01499E' }) => (
-  <svg
-    viewBox="0 0 200 220"
-    fill="none"
-    xmlns="http://www.w3.org/2000/svg"
-    className={className}
-    aria-label="KGMOA Official Emblem"
-  >
-    {/* Scales of Justice Top */}
-    <path d="M97 14H103V44H97V14Z" fill={color} />
-    <path d="M52 24H148L142 30H58L52 24Z" fill={color} />
-    {/* Left Scale */}
-    <path d="M60 28L46 66M60 28L74 66" stroke={color} strokeWidth="2.5" strokeLinecap="round" />
-    <path d="M43 66C43 74 77 74 77 66H43Z" fill={color} />
-    {/* Right Scale */}
-    <path d="M140 28L126 66M140 28L154 66" stroke={color} strokeWidth="2.5" strokeLinecap="round" />
-    <path d="M123 66C123 74 157 74 157 66H123Z" fill={color} />
-
-    {/* Central Staff / Caduceus */}
-    <path d="M100 38C95 38 92 43 93 48L98 164L100 172L102 164L107 48C108 43 105 38 100 38Z" fill={color} />
-
-    {/* Wings */}
-    <path
-      d="M93 66C75 56 50 58 28 72C40 76 55 76 68 74C52 80 42 84 34 90C52 88 74 82 91 78L93 66Z"
-      fill={color}
-    />
-    <path
-      d="M107 66C125 56 150 58 172 72C160 76 145 76 132 74C148 80 158 84 166 90C148 88 126 82 109 78L107 66Z"
-      fill={color}
-    />
-
-    {/* Intertwined Serpents */}
-    <path
-      d="M84 88C72 95 72 110 100 116C128 122 128 136 100 144C82 149 82 156 96 160"
-      stroke={color}
-      strokeWidth="6"
-      strokeLinecap="round"
-    />
-    <path
-      d="M116 88C128 95 128 110 100 116C72 122 72 136 100 144C118 149 118 156 104 160"
-      stroke={color}
-      strokeWidth="6"
-      strokeLinecap="round"
-    />
-    <circle cx="83" cy="87" r="4.5" fill={color} />
-    <circle cx="117" cy="87" r="4.5" fill={color} />
-
-    {/* Ribbon Banner */}
-    <path
-      d="M28 164L52 156C72 178 128 178 148 156L172 164L162 182L174 198L142 188C118 206 82 206 58 188L26 198L38 182L28 164Z"
-      fill={color}
-      stroke={textColor}
-      strokeWidth="2"
-    />
-    <text
-      x="100"
-      y="188"
-      textAnchor="middle"
-      fill={textColor}
-      fontSize="19"
-      fontWeight="800"
-      fontFamily="'Plus Jakarta Sans', sans-serif"
-      letterSpacing="1.5"
-    >
-      K.G.M.O.A.
-    </text>
-  </svg>
-);
 
 // Subtle Kerala Kasavu Border Divider
 const KasavuBorder = ({ className = '' }) => (
@@ -126,6 +63,9 @@ export default function Aravam() {
   // Navigation state
   const [scrolled, setScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const idempotencyKeyRef = useRef(null);
+  const [registrationDetails, setRegistrationDetails] = useState(null);
+
 
   // Programme tab state
   const [activeDay, setActiveDay] = useState('day1');
@@ -364,44 +304,213 @@ export default function Aravam() {
     registrationSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
-  const handleSubmitRegistration = () => {
+const handleSubmitRegistration = async () => {
+
     if (!declarationAccepted) {
-      setErrors({ declaration: 'Please confirm the accuracy of your submitted details.' });
-      return;
+        setErrors({
+            declaration: 'Please confirm the accuracy of your submitted details.'
+        });
+        return;
     }
 
     setErrors({});
     setIsSubmitting(true);
 
-    // Simulate backend submission & persist to localStorage
-    setTimeout(() => {
-      const randomNum = Math.floor(1000 + Math.random() * 9000);
-      const refId = `ARV27-${randomNum}`;
-      setRegistrationRef(refId);
+    try {
 
-      const payload = {
-        registrationNumber: refId,
-        createdAt: new Date().toISOString(),
-        memberInfo,
-        totalAccommodation: 1 + accompanyingCount,
-        accompanyingPersons,
-        arrivalInfo,
-        primaryFood
-      };
+        // Generate idempotency key once per registration attempt
+        if (!idempotencyKeyRef.current) {
+            idempotencyKeyRef.current =
+                `AAR27-${crypto.randomUUID()}`;
+        }
 
-      try {
-        const existing = JSON.parse(localStorage.getItem('aaravam_2027_registrations') || '[]');
-        existing.push(payload);
-        localStorage.setItem('aaravam_2027_registrations', JSON.stringify(existing));
-      } catch (err) {
-        console.error('Could not save to localStorage', err);
-      }
+        // --------------------------------
+        // 1. PRIMARY MEMBER
+        // --------------------------------
 
-      setIsSubmitting(false);
-      setCurrentStep(5);
-      registrationSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }, 1100);
-  };
+        const primary = {
+            name: memberInfo.name.trim(),
+            email: memberInfo.email.trim(),
+            phone: memberInfo.phone,
+
+            custom_fields: {
+                is_kgmoa_member: true,
+
+                pen_number: memberInfo.penNumber,
+                institution: memberInfo.institution,
+                district: memberInfo.district,
+
+                kmc_number: memberInfo.kmcNumber,
+
+                whatsapp: memberInfo.whatsappSameAsPhone
+                    ? memberInfo.phone
+                    : memberInfo.whatsapp,
+
+                arrival_date: arrivalInfo.date,
+                arrival_mode: arrivalInfo.mode,
+
+                food_preference: primaryFood
+            }
+        };
+
+
+        // --------------------------------
+        // 2. ACCOMPANYING PERSONS
+        // --------------------------------
+
+        const companions = accompanyingPersons.map((person) => {
+
+            const isMember = person.isKgmoaMember === 'yes';
+
+            return {
+
+                name: isMember
+                    ? person.memberName.trim()
+                    : person.name.trim(),
+
+                custom_fields: {
+
+                    is_kgmoa_member: person.isKgmoaMember,
+
+                    ...(isMember
+                        ? {
+                            pen_number: person.penNumber,
+                            institution: person.institution,
+                            district: person.district,
+                            kmc_number: person.kmcNumber
+                        }
+                        : {
+                            age: Number(person.age),
+                            relationship: person.relationship
+                        }
+                    ),
+
+                    food_preference: person.foodPreference
+
+                }
+            };
+        });
+
+
+        // --------------------------------
+        // 3. FINAL API PAYLOAD
+        // --------------------------------
+
+        const payload = {
+
+            package_id: null,
+
+            form_version: FORM_VERSION,
+
+            discount_percent: 0,
+
+            discount_amount: 0,
+
+            payment_method: 'online',
+
+            primary,
+
+            companions
+
+        };
+
+
+        console.log('Registration Payload:', payload);
+
+
+        // --------------------------------
+        // 4. CALL LARAVEL API
+        // --------------------------------
+
+        const response = await fetch(
+            `${API_BASE_URL}/events/${EVENT_ID}/registrations`,
+            {
+                method: 'POST',
+
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json',
+
+                    'Idempotency-Key': idempotencyKeyRef.current
+                },
+
+                body: JSON.stringify(payload)
+            }
+        );
+
+
+        const data = await response.json();
+
+
+        // --------------------------------
+        // 5. HANDLE API ERRORS
+        // --------------------------------
+
+        if (!response.ok) {
+
+            console.error('Registration failed:', data);
+
+            if (response.status === 422) {
+
+                // Laravel validation errors
+                const validationErrors = data.errors;
+
+                if (Array.isArray(validationErrors)) {
+                    alert(validationErrors.join('\n'));
+                } else if (validationErrors) {
+                    setErrors(validationErrors);
+                    alert(
+                        Object.values(validationErrors)
+                            .flat()
+                            .join('\n')
+                    );
+                } else {
+                    alert(data.message || 'Validation failed.');
+                }
+
+            } else {
+
+                alert(
+                    data.message || 'Registration failed. Please try again.'
+                );
+
+            }
+
+            return;
+        }
+
+
+        // --------------------------------
+        // 6. REGISTRATION SUCCESS
+        // --------------------------------
+
+
+        console.log('Registration successful:', data);
+
+        setRegistrationDetails(data);
+        setRegistrationRef(data.registration_number);
+        setCurrentStep(5);
+
+        registrationSectionRef.current?.scrollIntoView({
+            behavior: 'smooth',
+            block: 'start'
+        });
+
+
+    } catch (error) {
+
+        console.error('Registration error:', error);
+
+        alert('Unable to connect to registration server. Please try again.');
+
+    } finally {
+
+        setIsSubmitting(false);
+
+    }
+
+};
+
 
   const handleResetRegistration = () => {
     setMemberInfo({
@@ -422,22 +531,27 @@ export default function Aravam() {
     setDeclarationAccepted(false);
     setErrors({});
     setCurrentStep(1);
+    idempotencyKeyRef.current = null;
+
     registrationSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
   // Programme data
   const day1Hall1 = [
-    { time: '8:00 AM', title: 'Registration & Breakfast', icon: Coffee },
-    { time: '8:30 AM', title: 'Flag Hoisting', icon: Flag },
-    { time: '9:00 AM – 1:30 PM', title: 'Dr. K. Venugopalan Memorial CME', icon: BookOpen, highlight: true },
+    { time: '7:30 AM', title: 'Registration & Breakfast', icon: Coffee },
+    { time: '8:00 AM', title: 'Flag Hoisting', icon: Flag },
+    { time: '8:30 AM – 11:00 PM', title: 'Dr. K. Venugopalan Memorial CME', icon: BookOpen, highlight: true },
     {
-      time: '10:00 AM – 11:00 AM',
+      time: '11:00 AM – 12:00 AM',
       title: 'State Annual Conference Inauguration Ceremony',
       icon: Sparkles,
       highlight: true
     },
-    { time: '1:30 PM – 2:00 PM', title: 'Lunch', icon: Utensils },
-    { time: '2:00 PM – 5:00 PM', title: 'State Annual General Body Meeting', icon: Users },
+    { time: '12:00 AM – 01:00 PM', title: 'CME', icon: BookOpen, highlight: true },
+    { time: '1:00 PM – 1:30 PM', title: 'Lunch', icon: Utensils },
+    { time: '1:30 AM –  2:30 PM', title: 'CME', icon: BookOpen, highlight: true },
+
+    { time: '2:30 PM – 5:00 PM', title: 'State Annual General Body Meeting', icon: Users },
     { time: '5:00 PM – 6:00 PM', title: 'Honouring Past Leaders', icon: Award },
     {
       time: '6:00 PM – 10:30 PM',
@@ -454,7 +568,7 @@ export default function Aravam() {
       icon: Trophy,
       highlight: true
     },
-    { time: '2:00 PM – 4:00 PM', title: 'KGMOA General Body Meeting', icon: Users }
+    { time: '2:00 PM – 4:00 PM', title: 'KGRMOA Meeting', icon: Users }
   ];
 
   const day2Hall1 = [
@@ -504,8 +618,16 @@ export default function Aravam() {
             onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
             className="flex items-center gap-3 text-left group focus:outline-none"
           >
-            <div className="w-11 h-11 rounded-xl bg-[#EEF0FD]/10 border border-[#02B3DF]/40 p-1 flex items-center justify-center group-hover:bg-[#EEF0FD]/15 transition">
-              <KgmoaEmblem className="w-9 h-9" color="#02B3DF" textColor="#01499E" />
+            <div className="w-11 h-11 rounded-xl bg-white border border-[#02B3DF]/40 p-1 flex items-center justify-center group-hover:bg-[#EEF0FD]/15 transition">
+
+                <img
+                  src={`${import.meta.env.BASE_URL}logos-kgmoa.svg`}
+                  alt="KGMOA"
+                  className="mx-auto block max-h-56 w-auto scale-200 object-contain" 
+                  onError={(e) => {
+                    e.currentTarget.closest('div')?.classList.add('hidden');
+                  }}
+                />
             </div>
             <div>
               <div className="flex items-baseline gap-2">
@@ -514,7 +636,7 @@ export default function Aravam() {
                 </span>
               </div>
               <p className="text-[10px] sm:text-[11px] uppercase tracking-[0.18em] text-[#02B3DF] font-medium">
-                KGMOA Pathanamthitta
+                KGMOA
               </p>
             </div>
           </button>
@@ -556,7 +678,7 @@ export default function Aravam() {
 
         {/* Mobile Dropdown */}
         {mobileMenuOpen && (
-          <div className="md:hidden bg-[#581427] border-b border-[#02B3DF]/30 px-4 pt-2 pb-5 space-y-2 shadow-xl">
+          <div className="md:hidden bg-[#013d86] border-b border-[#02B3DF]/30 px-4 pt-2 pb-5 space-y-2 shadow-xl">
             {[
               { label: 'About', id: 'about' },
               { label: 'Programme', id: 'programme' },
@@ -581,21 +703,31 @@ export default function Aravam() {
         )}
       </header>
 
+
       {/* 2. FULL-SCREEN HERO SECTION */}
-      {/* 2. FULL-SCREEN HERO SECTION */}
-      <section
+      <section 
         id="hero"
         className="relative min-h-screen flex items-center justify-center overflow-hidden bg-gradient-to-br from-[#00285A] via-[#01499E] to-[#003578] pt-24 pb-16 px-4 sm:px-6 lg:px-8 text-white"
-      >
+      > {/* className="relative min-h-screen flex items-center justify-center overflow-hidden bg-gradient-to-br from-[#00285A] via-[#01499E] to-[#003578] pt-24 pb-16 px-4 sm:px-6 lg:px-8 text-white" */}
         {/* Subtle Cyan Geometric Pattern Overlay */}
-        <div
+        {/* <div
           className="absolute inset-0 opacity-[0.08] pointer-events-none"
           style={{
             backgroundImage: `radial-gradient(#9BDEFB 1.2px, transparent 1.2px), radial-gradient(#9BDEFB 1.2px, transparent 1.2px)`,
             backgroundSize: '36px 36px',
             backgroundPosition: '0 0, 18px 18px'
           }}
+        /> */} 
+        <div
+          className="absolute inset-0 opacity-[0.08] pointer-events-none"
+          style={{
+            backgroundImage: "url('/bg.svg')",
+            backgroundSize: "cover",
+            backgroundPosition: "center",
+            backgroundRepeat: "no-repeat",
+          }}
         />
+
 
         {/* Decorative Radial Glows */}
         <div className="absolute -top-24 -right-24 w-96 h-96 bg-[#02B3DF]/20 rounded-full blur-3xl pointer-events-none" />
@@ -610,8 +742,16 @@ export default function Aravam() {
         <div className="relative z-10 max-w-5xl mx-auto text-center">
           {/* Official Emblem + Presenter Label */}
           <div className="inline-flex flex-col items-center mb-5">
-            <div className="p-2.5 rounded-2xl bg-[#EEF0FD]/10 border border-[#9BDEFB]/50 backdrop-blur-sm shadow-xl mb-3">
-              <KgmoaEmblem className="w-16 h-16 sm:w-20 sm:h-20" color="#9BDEFB" textColor="#01499E" />
+            <div className="p-2.5 rounded-2xl bg-white border border-[#9BDEFB]/50 backdrop-blur-sm shadow-xl mb-3">
+              <img
+                  src={`${import.meta.env.BASE_URL}logos-kgmoa.svg`}
+                  alt="KGMOA"
+                  className="mx-auto block w-16 h-16 sm:w-20 sm:h-20 w-auto  scale-200 object-contain" 
+                  onError={(e) => {
+                    e.currentTarget.closest('div')?.classList.add('hidden');
+                  }}
+                />
+              
             </div>
             <span className="text-xs sm:text-sm font-bold tracking-[0.32em] uppercase text-[#9BDEFB]">
               KGMOA PRESENTS
@@ -636,7 +776,7 @@ export default function Aravam() {
 
           <div className="mx-auto mb-7 w-full max-w-xl rounded-2xl border border-[#9BDEFB]/80 bg-white px-6 py-5 shadow-2xl">
             <img
-              src="/logos-aaravam.svg"
+              src={`${import.meta.env.BASE_URL}logos-aaravam.svg`}
               alt="അറുപതിന്റെ ആരവം – KGMOA 60th State Annual Conference"
               className="mx-auto block max-h-56 w-auto scale-200 object-contain" 
               onError={(e) => {
@@ -650,7 +790,7 @@ export default function Aravam() {
             60th State Annual Conference
           </p>
           <p className="text-xs sm:text-sm uppercase tracking-[0.16em] text-[#9BDEFB] mb-6 max-w-2xl mx-auto">
-            Kerala Government Medical Officers&apos; Association · Pathanamthitta
+            Kerala Government Medical Officers&apos; Association
           </p>
 
           {/* Date & Venue Pills */}
@@ -721,9 +861,20 @@ export default function Aravam() {
 
       <KasavuBorder />
 
-      {/* 3. ABOUT THE CONFERENCE SECTION */}
+      {/* 3. ABOUT THE KGMOA AND CONFERENCE SECTION */}
       <section id="about" className="py-20 sm:py-24 px-4 sm:px-6 lg:px-8 bg-[#EEF0FD]">
         <div className="max-w-7xl mx-auto">
+          <div className="text-center max-w-3xl mx-auto mb-16">
+            <span className="inline-block px-4 py-1 rounded-full bg-[#01499E]/10 text-[#01499E] text-xs font-bold tracking-[0.2em] uppercase mb-3">
+              About KGMOA
+            </span>
+
+            <p className="text-[#0F2342]/80 text-base sm:text-lg leading-relaxed">
+              <strong>The Kerala Government Medical Officers&apos; Association</strong>, is the sole recognized doctors' association within the Government Health Services Department, Kerala.{' '}
+              <strong>Established in 1996</strong>, KGMOA today represents a membership of around 6,000 doctors.
+            </p>
+          </div>
+
           <div className="text-center max-w-3xl mx-auto mb-16">
             <span className="inline-block px-4 py-1 rounded-full bg-[#01499E]/10 text-[#01499E] text-xs font-bold tracking-[0.2em] uppercase mb-3">
               About The Conference
@@ -798,7 +949,16 @@ export default function Aravam() {
       </section>
 
       {/* 4. EVENT PROGRAMME SECTION */}
-      <section id="programme" className="py-20 sm:py-24 px-4 sm:px-6 lg:px-8 bg-[#f7efe0]">
+      <section id="programme" className="py-20 sm:py-24 px-4 sm:px-6 lg:px-8 bg-[#f7efe0] relative min-h-screen flex items-center justify-center overflow-hidden">
+        <div
+          className="absolute inset-0 opacity-[0.08] pointer-events-none"
+          style={{
+            backgroundImage: "url('/pattern.svg')",
+            backgroundSize: "cover",
+            backgroundPosition: "center",
+            backgroundRepeat: "no-repeat",
+          }}
+        />
         <div className="max-w-6xl mx-auto">
           <div className="text-center max-w-3xl mx-auto mb-12">
             <span className="inline-block px-4 py-1 rounded-full bg-[#003578]/10 text-[#003578] text-xs font-bold tracking-[0.2em] uppercase mb-3">
@@ -829,11 +989,11 @@ export default function Aravam() {
               onClick={() => setActiveDay('day2')}
               className={`px-6 py-4 rounded-2xl font-bold text-sm sm:text-base transition-all flex flex-col items-center border-2 ${
                 activeDay === 'day2'
-                  ? 'bg-[#003578] text-[#EEF0FD] border-[#02B3DF] shadow-lg'
-                  : 'bg-white text-[#0F2342] border-transparent hover:border-[#02B3DF]/50'
+                  ? 'bg-[#d5a43d] text-[#EEF0FD] border-[#d5a43d] shadow-lg'
+                  : 'bg-white text-[#0F2342] border-transparent hover:border-[#d5a43d]/50'
               }`}
             >
-              <span className="text-xs uppercase tracking-[0.2em] text-[#02B3DF] mb-0.5">Day 2</span>
+              <span className="text-xs uppercase tracking-[0.2em] text-[#134a86] mb-0.5">Day 2</span>
               <span>JANUARY 24, 2027 (SUNDAY)</span>
             </button>
           </div>
@@ -845,13 +1005,13 @@ export default function Aravam() {
               <div className="lg:col-span-7 bg-white rounded-3xl shadow-md border border-[#01499E]/15 overflow-hidden">
                 <div className="bg-[#01499E] px-6 py-4 flex items-center justify-between">
                   <div className="flex items-center gap-3">
-                    <Building2 className="w-5 h-5 text-[#02B3DF]" />
+                    <Building2 className="w-5 h-5 text-[#d5a43d]" />
                     <h3 className="font-display text-xl font-bold text-[#EEF0FD]">HALL 1</h3>
                   </div>
-                  <span className="text-xs font-semibold uppercase tracking-widest text-[#02B3DF]">
+                  <span className="text-xs font-semibold uppercase tracking-widest text-[#d5a43d]">
                     Main Auditorium
                   </span>
-                </div>
+                </div> {/* // ${COLOR_THEMES.dark} {'medium':'#0596b1' , 'lite':'#b6e0eb', dark:'#134a86', yellow:'#d5a43d'} */}
                 <div className="p-6 sm:p-8 space-y-6">
                   {day1Hall1.map((event, i) => (
                     <div key={i} className="relative flex gap-4 sm:gap-5 group">
@@ -881,13 +1041,13 @@ export default function Aravam() {
               </div>
 
               {/* DAY 1 – HALL 2 (Forest Green Accent) */}
-              <div className="lg:col-span-5 bg-white rounded-3xl shadow-md border border-[#003578]/15 overflow-hidden">
-                <div className="bg-[#003578] px-6 py-4 flex items-center justify-between">
+              <div className="lg:col-span-5 bg-white rounded-3xl shadow-md border border-[#d5a43d]/15 overflow-hidden">
+                <div className="bg-[#d5a43d] px-6 py-4 flex items-center justify-between">
                   <div className="flex items-center gap-3">
-                    <Building2 className="w-5 h-5 text-[#02B3DF]" />
+                    <Building2 className={`w-5 h-5 text-[#134a86]`} /> 
                     <h3 className="font-display text-xl font-bold text-[#EEF0FD]">HALL 2</h3>
                   </div>
-                  <span className="text-xs font-semibold uppercase tracking-widest text-[#02B3DF]">
+                  <span className="text-xs font-semibold uppercase tracking-widest text-[#134a86]">
                     Parallel Venue
                   </span>
                 </div>
@@ -895,12 +1055,12 @@ export default function Aravam() {
                   {day1Hall2.map((event, i) => (
                     <div key={i} className="relative flex gap-4 group">
                       {i !== day1Hall2.length - 1 && (
-                        <div className="absolute left-[19px] top-10 bottom-[-24px] w-[2px] bg-[#003578]/15" />
-                      )}
+                        <div className="absolute left-[19px] top-10 bottom-[-24px] w-[2px] bg-[#003578]/15 " />
+                      )} {/* // ${COLOR_THEMES.dark} {'medium':'#0596b1' , 'lite':'#b6e0eb', dark:'#134a86', yellow:'#d5a43d'} */}
                       <div
                         className={`w-10 h-10 rounded-full shrink-0 flex items-center justify-center z-10 shadow-sm ${
                           event.highlight
-                            ? 'bg-[#003578] text-[#02B3DF] ring-4 ring-[#02B3DF]/20'
+                            ? 'bg-[#003578] text-[#d5a43d] ring-4 ring-[#d5a43d]/20'
                             : 'bg-[#EEF0FD] text-[#003578] border border-[#003578]/25'
                         }`}
                       >
@@ -919,13 +1079,13 @@ export default function Aravam() {
               </div>
             </div>
           ) : (
-            <div className="max-w-4xl mx-auto bg-white rounded-3xl shadow-md border border-[#003578]/20 overflow-hidden">
-              <div className="bg-[#003578] px-6 py-4 flex items-center justify-between">
+            <div className="max-w-4xl mx-auto bg-white rounded-3xl shadow-md border border-[#d5a43d]/20 overflow-hidden">
+              <div className="bg-[#d5a43d] px-6 py-4 flex items-center justify-between">
                 <div className="flex items-center gap-3">
-                  <Building2 className="w-5 h-5 text-[#02B3DF]" />
+                  <Building2 className="w-5 h-5 text-[#134a86]" />
                   <h3 className="font-display text-xl font-bold text-[#EEF0FD]">HALL 1</h3>
                 </div>
-                <span className="text-xs font-semibold uppercase tracking-widest text-[#02B3DF]">
+                <span className="text-xs font-semibold uppercase tracking-widest text-[#134a86]">
                   Main Auditorium
                 </span>
               </div>
@@ -996,7 +1156,7 @@ export default function Aravam() {
               Register for AARAVAM 2027
             </h2>
             <p className="text-[#0F2342]/75 text-sm sm:text-base max-w-xl mx-auto">
-              Complete the three-step registration form below to confirm your participation, accommodation, and individual meal preferences.
+              Complete the three-step registration form below to confirm your participation, and individual meal preferences.
             </p>
           </div>
 
@@ -1299,24 +1459,24 @@ export default function Aravam() {
               </div>
             )}
 
-            {/* STEP 2: ACCOMPANYING PERSONS & ACCOMMODATION */}
+            {/* STEP 2: ACCOMPANYING PERSONS  */}
             {currentStep === 2 && (
               <div className="p-6 sm:p-10">
                 <div className="flex items-center justify-between pb-5 mb-6 border-b border-gray-100">
                   <div>
                     <p className="text-xs font-bold uppercase tracking-widest text-[#02B3DF]">Step 2 of 3</p>
                     <h3 className="font-display text-2xl font-bold text-[#01499E]">
-                      Accompanying Persons &amp; Accommodation
+                      Accompanying Persons
                     </h3>
                   </div>
-                  <Building2 className="w-7 h-7 text-[#01499E]/40" />
+                  <Building2 className="w-7 h-7 text-[#d5a43d] " />
                 </div>
 
                 {/* Stepper + Live Badge */}
                 <div className="bg-[#EEF0FD] border border-[#02B3DF]/40 rounded-2xl p-5 sm:p-6 mb-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                   <div>
                     <label className="block text-sm sm:text-base font-bold text-[#0F2342] mb-1">
-                      Number of accompanying persons requiring accommodation
+                      Number of accompanying persons
                     </label>
                     <p className="text-xs text-[#0F2342]/70">
                       Do not include yourself (the primary registrant) in this count.
@@ -1354,7 +1514,7 @@ export default function Aravam() {
                 <div className="mb-8 inline-flex items-center gap-2.5 px-5 py-2.5 rounded-full bg-[#003578] text-[#EEF0FD] text-sm font-bold shadow-sm">
                   <Users className="w-4 h-4 text-[#02B3DF]" />
                   <span>
-                    Total people requiring accommodation (including primary registrant):{' '}
+                    Total people (including primary registrant):{' '}
                     <span className="text-[#02B3DF] text-base ml-1">{1 + accompanyingCount}</span>
                   </span>
                 </div>
@@ -1770,7 +1930,7 @@ export default function Aravam() {
                   <div className="rounded-2xl border border-gray-200 p-5 bg-[#EEF0FD]/30">
                     <div className="flex items-center justify-between mb-3">
                       <h4 className="font-bold text-[#01499E]">
-                        2. Accompanying Persons ({accompanyingCount}) · Total Accommodation: {1 + accompanyingCount}
+                        2. Accompanying Persons ({accompanyingCount}) · Total: {1 + accompanyingCount}
                       </h4>
                       <button
                         onClick={() => handleEditStep(2)}
@@ -1911,7 +2071,7 @@ export default function Aravam() {
                 <div className="max-w-xl mx-auto text-left rounded-2xl border border-gray-200 bg-gray-50/70 p-6 mb-8 space-y-2 text-sm">
                   <p><strong>Primary Member:</strong> {memberInfo.name} ({memberInfo.district})</p>
                   <p><strong>PEN / KMC:</strong> {memberInfo.penNumber} / {memberInfo.kmcNumber}</p>
-                  <p><strong>Total Accommodation Count:</strong> {1 + accompanyingCount} Person(s)</p>
+                  <p><strong>Total accompanying persons :</strong> {1 + accompanyingCount} Person(s)</p>
                   <p><strong>Arrival:</strong> {arrivalInfo.date} via {arrivalInfo.mode}</p>
                   <p><strong>Primary Food Preference:</strong> {primaryFood}</p>
                 </div>
@@ -1993,7 +2153,17 @@ export default function Aravam() {
       {/* 7. FOOTER */}
       <footer className="bg-[#00285A] text-[#EEF0FD] border-t-4 border-[#02B3DF] py-12 px-4 sm:px-6 lg:px-8">
         <div className="max-w-5xl mx-auto text-center flex flex-col items-center">
-          <KgmoaEmblem className="w-16 h-16 mb-4" color="#02B3DF" textColor="#4a1020" />
+<div className="rounded-2xl bg-white border border-[#9BDEFB]/50 backdrop-blur-sm shadow-xl mb-3">
+
+                <img
+                  src={`${import.meta.env.BASE_URL}logos-kgmoa.svg`}
+                  alt="KGMOA"
+                  className="mx-auto block w-16 h-16 sm:w-20 sm:h-20 w-auto  scale-200 object-contain" 
+                  onError={(e) => {
+                    e.currentTarget.closest('div')?.classList.add('hidden');
+                  }}
+                /></div>
+          
           <h3 className="font-display text-2xl sm:text-3xl font-bold tracking-wider text-[#02B3DF] mb-1">
             AARAVAM 2027
           </h3>
@@ -2001,7 +2171,7 @@ export default function Aravam() {
             60th State Annual Conference
           </p>
           <p className="text-sm text-[#EEF0FD]/80 max-w-xl mb-1">
-            Kerala Government Medical Officers&apos; Association Pathanamthitta
+            Kerala Government Medical Officers&apos; Association
           </p>
           <p className="text-xs sm:text-sm text-[#02B3DF]/90 mb-4">
             23–24 January 2027 · Vijaya International Convention Centre, Thiruvalla

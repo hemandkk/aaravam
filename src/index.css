@@ -12,3 +12,12 @@
   --ink-muted: #4A607A;          /* Secondary labels, captions */
 
 }
+.hero-section {
+  width: 100%;
+  height: 500px;
+
+  background-image: url("/images/background.jpg");
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
