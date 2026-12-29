@@ -713,29 +713,34 @@ const handleSubmitRegistration = async () => {
 
 
       {/* 2. FULL-SCREEN HERO SECTION */}
-      <section 
+     {/* 2. FULL-SCREEN HERO SECTION */}
+      <section
         id="hero"
-        className="relative min-h-screen flex items-center justify-center overflow-hidden bg-gradient-to-br from-[#00285A] via-[#01499E] to-[#003578] pt-24 pb-16 px-4 sm:px-6 lg:px-8 text-white"
-      > {/* className="relative min-h-screen flex items-center justify-center overflow-hidden bg-gradient-to-br from-[#00285A] via-[#01499E] to-[#003578] pt-24 pb-16 px-4 sm:px-6 lg:px-8 text-white" */}
-        {/* Subtle Cyan Geometric Pattern Overlay */}
-        {/* <div
-          className="absolute inset-0 opacity-[0.08] pointer-events-none"
-          style={{
-            backgroundImage: `radial-gradient(#9BDEFB 1.2px, transparent 1.2px), radial-gradient(#9BDEFB 1.2px, transparent 1.2px)`,
-            backgroundSize: '36px 36px',
-            backgroundPosition: '0 0, 18px 18px'
-          }}
-        /> */} 
+        className="relative min-h-screen flex items-center justify-center overflow-hidden bg-[#00285A] pt-24 pb-16 px-4 sm:px-6 lg:px-8 text-white"
+      >
+        {/* Responsive Background Images (Mobile -> Desktop) */}
+        <picture className="pointer-events-none absolute inset-0 h-full w-full">
+          <source
+            media="(min-width: 768px)"
+            srcSet={`${import.meta.env.BASE_URL}1200x400.jpeg`}
+          />
+          <img
+            src={`${import.meta.env.BASE_URL}${encodeURIComponent('360x120.jpeg')}`}
+            alt=""
+            aria-hidden="true"
+            className="h-full w-full object-cover object-center"
+          />
+        </picture>
+
+        {/* Contrast Scrim so typography & countdown stay legible */}
+        {/* <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-[#00285A]/85 via-[#01499E]/75 to-[#003578]/88" /> */}
         <div
-          className="absolute inset-0 opacity-[0.08] pointer-events-none"
+          className="pointer-events-none absolute inset-0"
           style={{
-            backgroundImage: "url('/bg.svg')",
-            backgroundSize: "cover",
-            backgroundPosition: "center",
-            backgroundRepeat: "no-repeat",
+            background:
+              'radial-gradient(circle at center, rgba(0, 0, 0, 0.25) 0%, rgba(0, 20, 48, 0.72) 100%)',
           }}
         />
-
 
         {/* Decorative Radial Glows */}
         <div className="absolute -top-24 -right-24 w-96 h-96 bg-[#02B3DF]/20 rounded-full blur-3xl pointer-events-none" />
@@ -752,14 +757,13 @@ const handleSubmitRegistration = async () => {
           <div className="inline-flex flex-col items-center mb-5">
             <div className="p-2.5 rounded-2xl bg-white border border-[#9BDEFB]/50 backdrop-blur-sm shadow-xl mb-3">
               <img
-                  src={`${import.meta.env.BASE_URL}logos-kgmoa.svg`}
-                  alt="KGMOA"
-                  className="mx-auto block w-16 h-16 sm:w-20 sm:h-20 w-auto  scale-200 object-contain" 
-                  onError={(e) => {
-                    e.currentTarget.closest('div')?.classList.add('hidden');
-                  }}
-                />
-              
+                src={`${import.meta.env.BASE_URL}logos-kgmoa.svg`}
+                alt="KGMOA"
+                className="mx-auto block h-16 w-16 sm:h-20 sm:w-20 object-contain"
+                onError={(e) => {
+                  e.currentTarget.closest('div')?.classList.add('hidden');
+                }}
+              />
             </div>
             <span className="text-xs sm:text-sm font-bold tracking-[0.32em] uppercase text-[#9BDEFB]">
               KGMOA PRESENTS
@@ -780,13 +784,12 @@ const handleSubmitRegistration = async () => {
             </div>
           </div>
 
-          {/* Single Official Logo Lockup (hides cleanly if image is missing) */}
-
+          {/* Single Official Logo Lockup */}
           <div className="mx-auto mb-7 w-full max-w-xl rounded-2xl border border-[#9BDEFB]/80 bg-white px-6 py-5 shadow-2xl">
             <img
               src={`${import.meta.env.BASE_URL}logos-aaravam.svg`}
               alt="അറുപതിന്റെ ആരവം – KGMOA 60th State Annual Conference"
-              className="mx-auto block max-h-56 w-auto scale-200 object-contain" 
+              className="mx-auto block max-h-56 w-auto object-contain scale-200"
               onError={(e) => {
                 e.currentTarget.closest('div')?.classList.add('hidden');
               }}
@@ -865,7 +868,6 @@ const handleSubmitRegistration = async () => {
           </p>
         </div>
       </section>
-
 
       <KasavuBorder />
 
