@@ -33,7 +33,7 @@ const COMMITTEE_WINGS: CommitteeWing[] = [
     subtitle: 'Core Conference Operations',
     members: [
       { id: 'e1', name: 'Dr. Jeevan K Nair', designation: 'Organising Chairman', photoUrl: '/committee/e1.webp' },
-      { id: 'e2', name: 'Dr. Nishana Saif', designation: 'Organising vice chairman', photoUrl: '/committee/e2.webp' },
+      { id: 'e2', name: 'Dr. Jyotheendran S', designation: 'Organising vice chairman', photoUrl: '/committee/e2.webp' },
       { id: 'e3', name: 'Dr. Sreekumar S', designation: 'Organising secretary', photoUrl: '/committee/e3.webp' },
       { id: 'e4', name: 'Dr. Jaison Thomas ', designation: 'Organising Treasurer', photoUrl: '/committee/e4.webp' },
       { id: 'e5', name: 'Dr. Arun Jayaprakash', designation: 'Organising Treasurer', photoUrl: '/committee/e5.webp' },

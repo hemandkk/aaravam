@@ -1,0 +1,754 @@
+Since you're using Laravel as the backend and Next.js as the frontend, I recommend implementing QR generation in Laravel and handling QR display and scanning in Next.js.
+
+This gives you a clean separation between registration, QR generation, and event check-in.
+
+1. Recommended architecture
+
+text
+
+              NEXT.JS FRONTEND
+                    |
+                    ▼
+             Registration Form
+                    |
+                    ▼
+              Laravel API
+                    |
+                    ▼
+             MySQL Database
+                    |
+                    ▼
+          Generate Registration ID
+             AAR27-AQQQFG61
+                    |
+                    ▼
+           Generate QR Token
+                    |
+                    ▼
+              Generate QR
+                    |
+                    ▼
+          Save Registration Details
+                    |
+                    ▼
+          Return Registration Data
+                    |
+          ┌─────────┴──────────┐
+          ▼                    ▼
+    QR Display             Email QR
+          |
+          ▼
+    NEXT.JS SCANNER
+          |
+          ▼
+       Laravel API
+          |
+          ▼
+    Verify Registration
+          |
+          ▼
+      Mark Check-in
+
+2. Laravel database structure
+
+You probably already have a registration table. You can add these columns.
+
+php
+
+Schema::table('registrations', function (Blueprint $table) {
+$table->string('qr_token', 64)->unique()->nullable();
+$table->boolean('is_checked_in')->default(false);
+$table->timestamp('checked_in_at')->nullable();
+});
+
+Your table will look something like this:
+
+Column | Example
+id | 1
+registration_id | AAR27-AQQQFG61
+name | John
+email | john@gmail.com
+qr_token | Random secure token
+is_checked_in | 0
+checked_in_at | NULL
+
+Note: You don't need a qr_code_path column if you're generating the QR dynamically.
+
+3. Laravel QR code generation
+
+Install a QR code package:
+
+bash
+
+composer require simplesoftwareio/simple-qrcode
+
+Generate the QR code using a secure token.
+
+In your registration controller:
+
+php
+
+use Illuminate\Support\Str;
+
+public function store(Request $request)
+{
+$registration = Registration::create([
+'name' => $request->name,
+'email' => $request->email,
+// Other registration fields
+]);
+
+    $token = Str::random(64);
+
+    $registration->update([
+        'qr_token' => hash('sha256', $token),
+    ]);
+
+    $qrUrl = config('app.frontend_url')
+        . '/verify/' . $token;
+
+    return response()->json([
+        'success' => true,
+        'registration_id' => $registration->registration_id,
+        'qr_url' => $qrUrl,
+    ]);
+
+}
+
+Add your frontend URL to Laravel's .env:
+
+env
+
+FRONTEND_URL=https://yourwebsite.com
+
+And configure it in config/app.php:
+
+php
+
+'frontend_url' => env('FRONTEND_URL'),
+
+The QR code will contain a URL similar to:
+
+text
+
+https://yourwebsite.com/verify/secure-random-token
+
+4. Next.js – Display the QR code
+
+You can generate the QR image directly in Next.js. There is no need to save the PNG file on your server.
+
+Install:
+
+bash
+
+npm install qrcode.react
+
+Create a component:
+
+components/RegistrationQRCode.tsx
+
+tsx
+
+"use client";
+
+import { QRCodeSVG } from "qrcode.react";
+
+interface Props {
+qrUrl: string;
+registrationId: string;
+}
+
+export default function RegistrationQRCode({
+qrUrl,
+registrationId,
+}: Props) {
+return (
+<div className="flex flex-col items-center gap-4 p-6">
+<h2 className="text-xl font-bold">
+Registration Successful!
+</h2>
+
+      <p>Registration ID: {registrationId}</p>
+
+      <QRCodeSVG
+        value={qrUrl}
+        size={220}
+        level="H"
+        includeMargin
+      />
+
+      <p className="text-sm text-gray-500">
+        Please show this QR code at the event entrance.
+      </p>
+    </div>
+
+);
+}
+
+Use it on your registration success page:
+
+tsx
+
+<RegistrationQRCode
+  qrUrl={response.qr_url}
+  registrationId={response.registration_id}
+/>
+
+5. Laravel – QR verification API
+
+When staff scan the QR code, Next.js opens:
+
+text
+
+https://yourwebsite.com/verify/{token}
+
+Create an API endpoint to verify the token.
+
+routes/api.php
+
+php
+
+use App\Http\Controllers\RegistrationController;
+
+Route::get('/verify/{token}', [
+RegistrationController::class,
+'verify'
+]);
+
+Route::post('/check-in/{token}', [
+RegistrationController::class,
+'checkIn'
+]);
+
+In your controller:
+
+php
+
+use App\Models\Registration;
+use Illuminate\Support\Facades\Hash;
+
+public function verify($token)
+{
+$registration = Registration::where(
+'qr_token',
+hash('sha256', $token)
+)->first();
+
+    if (!$registration) {
+        return response()->json([
+            'success' => false,
+            'message' => 'Invalid QR Code'
+        ], 404);
+    }
+
+    return response()->json([
+        'success' => true,
+        'registration' => [
+            'registration_id' => $registration->registration_id,
+            'name' => $registration->name,
+            'is_checked_in' => $registration->is_checked_in,
+            'checked_in_at' => $registration->checked_in_at,
+        ]
+    ]);
+
+}
+
+Important: Don't automatically mark someone as checked in when the QR URL is opened. The staff member should explicitly confirm entry.
+
+6. Next.js – QR scanner
+
+Install:
+
+bash
+
+npm install html5-qrcode
+
+Create:
+
+components/QRScanner.tsx
+
+tsx
+
+"use client";
+
+import { useEffect } from "react";
+import { Html5QrcodeScanner } from "html5-qrcode";
+
+export default function QRScanner() {
+
+useEffect(() => {
+const scanner = new Html5QrcodeScanner(
+"qr-reader",
+{
+fps: 10,
+qrbox: { width: 250, height: 250 },
+},
+false
+);
+
+    scanner.render(
+      (decodedText) => {
+        window.location.href = decodedText;
+      },
+      () => {}
+    );
+
+    return () => {
+      scanner.clear().catch(console.error);
+    };
+
+}, []);
+
+return <div id="qr-reader" />;
+}
+
+This is a basic scanner. In production, validate that the scanned URL belongs to your domain before navigating.
+
+7. Laravel – Check-in API
+
+When staff confirms the attendee's entry, call the check-in API.
+
+Add this method to your controller:
+
+php
+
+use Illuminate\Support\Facades\DB;
+
+public function checkIn($token)
+{
+    $registration = DB::transaction(function () use ($token) {
+
+        $registration = Registration::where(
+            'qr_token',
+            hash('sha256', $token)
+        )->lockForUpdate()->first();
+
+        if (!$registration) {
+            return null;
+        }
+
+        if ($registration->is_checked_in) {
+            return 'already_checked_in';
+        }
+
+        $registration->update([
+            'is_checked_in' => true,
+            'checked_in_at' => now(),
+        ]);
+
+        return $registration;
+    });
+
+    if (!$registration) {
+        return response()->json([
+            'success' => false,
+            'message' => 'Invalid QR code'
+        ], 404);
+    }
+
+    if ($registration === 'already_checked_in') {
+        return response()->json([
+            'success' => false,
+            'message' => 'Already checked in!'
+        ], 409);
+    }
+
+    return response()->json([
+        'success' => true,
+        'message' => 'Check-in successful!',
+        'registration_id' => $registration->registration_id,
+        'name' => $registration->name,
+    ]);
+
+}
+
+Protect the check-in endpoint with staff authentication, for example Laravel Sanctum:
+
+php
+
+Route::middleware('auth:sanctum')->post(
+'/check-in/{token}',
+[RegistrationController::class, 'checkIn']
+);
+
+8. Where should you store everything?
+
+My recommended database and storage structure:
+
+Information | Storage
+Registration ID | MySQL
+QR verification token (hashed) | MySQL
+QR image | Generate dynamically
+Check-in status | MySQL
+Check-in date/time | MySQL
+Registration details | MySQL
+
+You don't need to store QR images physically. Generate them whenever required using the stored verification URL.
+
+9. Suggested event management features
+
+Since this is for an event registration system, I would also consider these features:
+
+- Individual QR: Every registration gets a unique QR code.
+- Download QR: Attendees can download their QR as an image.
+- Email QR: Automatically send the QR with the registration confirmation.
+- Duplicate prevention: Prevent the same QR from being checked in twice.
+- Live check-in dashboard: Display total registrations, checked-in attendees and pending attendees.
+- Manual search: Allow staff to search using the registration ID if the QR cannot be scanned.
+- Multiple scanners: Allow multiple entry counters to scan simultaneously without duplicate check-ins.
+
+My final recommendation
+
+Use this combination:
+
+- Laravel: Registration, token generation, database management and verification APIs.
+- MySQL: Registration and check-in records.
+- Next.js: Registration success page, QR display and staff scanning interface.
+- QRCodeSVG: Dynamic QR generation.
+- html5-qrcode: Camera-based QR scanning.
+
+This architecture will work well even if you have thousands of registrations, without having to maintain thousands of QR image files.
+
+Yes! Your existing database structure already supports most of what you need. In fact, your current group booking design is suitable for generating individual QR codes for every person, even when they share the same registration number.
+
+I recommend implementing an individual attendee QR system with KGMOA member identification and benefit management.
+
+This will allow:
+
+- Every registered person to have a separate QR code.
+- KGMOA members to receive special gifts and benefits.
+- Non-members to have access to common event facilities.
+- Group bookings to be checked in individually.
+- Staff to scan QR codes and immediately see the attendee's eligibility.
+
+1. Understand your existing database structure
+
+Your current event_registrations table already stores each group member as a separate record.
+
+For example:
+
+ID | Name | Registration Number | Role | KGMOA Member
+39 | Hemand KK | AAR27-ZZNZ9Y1G | Primary | Yes
+40 | Member 2 | AAR27-ZZNZ9Y1G | Companion | No
+41 | Member 3 | AAR27-ZZNZ9Y1G | Companion | Yes
+
+Even though they share the same registration number, each person has a unique:
+
+- Database ID
+- Ticket code
+- Registration record
+
+This means you don't need to change your group booking structure.
+
+You just need to generate an individual QR code for each registration record.
+
+2. Database changes
+
+You proposed:
+
+php
+
+$table->string('qr_token', 64)->unique()->nullable();
+$table->boolean('is_checked_in')->default(false);
+$table->timestamp('checked_in_at')->nullable();
+
+I recommend a slightly different approach.
+
+Your existing table already has:
+
+sql
+
+checked_in_at
+checked_in_by
+
+So there is no need to add another is_checked_in column. You can determine check-in status using:
+
+php
+
+$isCheckedIn = $registration->checked_in_at !== null;
+
+Add these columns through a Laravel migration:
+
+php
+
+Schema::table('event_registrations', function (Blueprint $table) {
+
+    // Unique QR token for every attendee
+    $table->string('qr_token', 64)->nullable()->unique();
+
+    // Explicit membership identification
+    $table->boolean('is_kgmoa_member')->default(false);
+
+});
+
+Important: Fix your existing membership data
+
+I noticed something important in your SQL data.
+
+Some records contain:
+
+json
+
+"is_kgmoa_member": "yes"
+
+Others contain:
+
+json
+
+"is_kgmoa_member": true
+
+But your generated column currently checks only:
+
+sql
+
+json_unquote(json_extract(custom_fields,'$.is_kgmoa_member')) = 'true'
+
+Therefore, records containing "yes" are incorrectly identified as non-members.
+
+A dedicated database column will make membership identification more reliable.
+
+You should backfill it from the existing JSON values, accounting for both true and yes, after verifying the existing registration data.
+
+For example:
+
+sql
+
+UPDATE event_registrations
+SET is_kgmoa_member = 1
+WHERE LOWER(
+JSON_UNQUOTE(
+JSON_EXTRACT(custom_fields, '$.is_kgmoa_member')
+)
+) IN ('true', 'yes', '1');
+
+3. Generate individual QR codes
+
+When a registration is created, generate a unique QR token for each attendee.
+
+In Laravel:
+
+php
+
+use Illuminate\Support\Str;
+
+$registration->qr_token = Str::random(64);
+
+$registration->save();
+
+Do this for every primary member and companion record.
+
+Example:
+
+Name | Registration Number | QR Token
+Hemand KK | AAR27-ZZNZ9Y1G | Unique token 1
+Member 2 | AAR27-ZZNZ9Y1G | Unique token 2
+Member 3 | AAR27-ZZNZ9Y1G | Unique token 3
+
+All three people have separate QR codes.
+
+Important: Generate the token on the server, never in React. Ensure tokens are generated only once and existing tokens are preserved.
+
+4. KGMOA member benefits
+
+This is where your existing database has an advantage.
+
+You already have:
+
+sql
+
+issued_inclusions JSON
+
+You can use this field to record which benefits are available and which have been issued to each attendee.
+
+I suggest the following benefit structure.
+
+Benefit | KGMOA Member | Non-member
+Event entry | Yes | Yes
+Registration verification | Yes | Yes
+Food coupon | Yes | Yes
+Common event facilities | Yes | Yes
+KGMOA special gift | Yes | No
+Member welcome kit | Yes | No
+Special member benefits | Yes | No
+
+For example, the issued_inclusions JSON could contain:
+
+json
+
+{
+"event_entry": {
+"eligible": true,
+"issued": false
+},
+"food_coupon": {
+"eligible": true,
+"issued": false
+},
+"kgmoa_gift": {
+"eligible": true,
+"issued": false
+},
+"member_kit": {
+"eligible": true,
+"issued": false
+}
+}
+
+For a non-member:
+
+json
+
+{
+"event_entry": {
+"eligible": true,
+"issued": false
+},
+"food_coupon": {
+"eligible": true,
+"issued": false
+},
+"kgmoa_gift": {
+"eligible": false,
+"issued": false
+},
+"member_kit": {
+"eligible": false,
+"issued": false
+}
+}
+
+This allows you to manage benefits separately for every attendee.
+
+5. QR scanning system
+
+I recommend building a dedicated event check-in dashboard.
+
+When staff scan an attendee's QR code, the system should display something like this:
+
+Example: KGMOA member
+
+text
+
+┌──────────────────────────────────────┐
+│ AARAVAM 2027 │
+│ │
+│ ✓ VERIFIED │
+│ │
+│ Dr. Hemand KK │
+│ Registration: AAR27-ZZNZ9Y1G │
+│ │
+│ KGMOA MEMBERSHIP │
+│ ✓ Verified Member │
+│ │
+│ EVENT ENTRY │
+│ ✓ Eligible │
+│ │
+│ FOOD COUPON │
+│ ✓ Eligible │
+│ │
+│ KGMOA SPECIAL GIFT │
+│ ✓ Eligible │
+│ │
+│ MEMBER WELCOME KIT │
+│ ✓ Eligible │
+│ │
+│ [ CHECK IN ATTENDEE ] │
+│ │
+└──────────────────────────────────────┘
+
+Example: Non-member
+
+text
+
+┌──────────────────────────────────────┐
+│ AARAVAM 2027 │
+│ │
+│ ✓ VERIFIED │
+│ │
+│ Member 2 │
+│ Registration: AAR27-ZZNZ9Y1G │
+│ │
+│ KGMOA MEMBERSHIP │
+│ Non-member │
+│ │
+│ EVENT ENTRY │
+│ ✓ Eligible │
+│ │
+│ FOOD COUPON │
+│ ✓ Eligible │
+│ │
+│ KGMOA SPECIAL GIFT │
+│ ✗ Not Eligible │
+│ │
+│ [ CHECK IN ATTENDEE ] │
+│ │
+└──────────────────────────────────────┘
+
+The QR code should identify the individual, not the group.
+
+6. Additional features I recommend
+
+Since you are managing a relatively large event, these features will be useful.
+
+Feature | Description
+Individual check-in | Scan each person's QR independently
+Duplicate scan prevention | Warn if already checked in
+Member verification | Clearly identify KGMOA members
+Gift distribution | Mark special gifts as issued
+Food coupon distribution | Track food coupon collection
+Welcome kit distribution | Track member kit collection
+Check-in timestamp | Automatically record collection time
+Staff tracking | Record which staff member scanned the QR
+Group overview | View all members under one registration number
+Attendance dashboard | Show total attendees checked in
+
+Suggested dashboard statistics
+
+- Total registrations
+- Total individual attendees
+- Total KGMOA members
+- Total non-members
+- Total checked-in attendees
+- KGMOA members checked in
+- Gifts distributed
+- Food coupons distributed
+- Pending check-ins
+
+7. Important security consideration
+
+Never put personal information directly inside the QR code.
+
+Instead, encode a URL such as:
+
+text
+
+https://eventmanagement.gitzest.com/api/aaravam/verify/TOKEN
+
+Your Laravel backend should:
+
+1. Receive the QR token.
+2. Find the corresponding registration.
+3. Verify that the registration belongs to AARAVAM 2027.
+4. Return attendee information and benefit eligibility.
+5. Allow authorized staff to perform check-in and benefit distribution.
+
+Use authentication and authorization for staff actions. Also, make check-in and benefit issuance atomic to prevent two staff members from issuing the same benefit simultaneously.
+
+My recommended final database design
+
+You can retain almost all your existing columns.
+
+Column | Purpose
+registration_number | Shared group registration number
+ticket_code | Existing individual ticket identifier
+qr_token | Unique individual QR identifier
+is_kgmoa_member | Individual membership status
+checked_in_at | Individual check-in timestamp
+checked_in_by | Staff member who checked in
+issued_inclusions | Individual benefit eligibility and distribution
+food_coupon_issued_at | Existing food coupon tracking
+id_card_printed_at | Existing ID card tracking
+
+My strongest recommendation: Keep one QR code per person, not one QR code per group. A group of four should have four QR codes, and each QR code should independently determine membership, entry eligibility and gift eligibility.
+
+This will make the AARAVAM registration and event management system much easier to operate on the actual event day.

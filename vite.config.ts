@@ -7,5 +7,6 @@ export default defineConfig({
     react(),
     tailwindcss(),
   ],
-  base  :'/aaravam/'
+  base  :'/aaravam/',
+  build: { assetsDir: 'assets', manifest: true, }
 })

@@ -1937,10 +1937,34 @@ const handleSubmitRegistration = async () => {
                                     </option>
                                   ))}
                                 </select>
+                                {person.relationship === 'Others' && (
+                                
+                                <div className="mt-4">
+                                  <p className="mt-1 text-sm text-gray-600">Registration fee to be remitted to the respective district secretary</p>
+                                </div>
+                              )}
                                 {errors[`acc_${index}_relationship`] && (
                                   <p className="mt-1 text-xs text-red-600">{errors[`acc_${index}_relationship`]}</p>
                                 )}
                               </div>
+                              {/* {person.relationship === 'Others' && (
+                                
+                                <div className="mt-4">
+                                  <p className="mt-1 text-sm text-gray-600">Registration fee to be remitted to the respective district secretary</p>
+                                  <label className="block text-sm font-semibold text-[#0F2342] mb-1.5">
+                                    Please specify the relationship
+                                  </label>
+                                  <input
+                                    type="text"
+                                    value={person.otherRelationship}
+                                    onChange={(e) =>
+                                      updateAccompanyingPerson(index, 'otherRelationship', e.target.value)
+                                    }
+                                    className="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 bg-white focus:outline-none focus:border-[#01499E]"
+                                    placeholder="Specify relationship"
+                                  /> 
+                                </div>
+                              )} */}
                             </>
                           )}
                         </div>
