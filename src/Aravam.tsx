@@ -971,7 +971,7 @@ const handleSubmitRegistration = async () => {
             srcSet={`${import.meta.env.BASE_URL}snake-bg.png`}
           />
           <img
-            src={`${import.meta.env.BASE_URL}${encodeURIComponent('360x120.jpeg')}`}
+            src={`${import.meta.env.BASE_URL}${encodeURIComponent('360_710.png')}`}
             alt=""
             aria-hidden="true"
             className="h-full w-full object-cover object-center"
@@ -1085,7 +1085,7 @@ const handleSubmitRegistration = async () => {
             <p className="text-[#0F2342]/80 text-base sm:text-lg leading-relaxed">
 
 
-              Since its inception in 1966, the <strong>Kerala Government Medical Officer&apos;s Association (KGMOA)</strong> has been a strong and collective voice of doctors serving in Kerala’s Government Health Services Department. With around 6,000 members across the state, KGMOA upholds a six-decade legacy of professional solidarity, members welfare and commitment to public healthcare, guided by its motto, “For the Members, For the Society.”
+              Since its inception in 1966, the <strong>Kerala Government Medical Officers&apos; Association (KGMOA)</strong> has been a strong and collective voice of doctors serving in Kerala’s Government Health Services Department. With around 6,000 members across the state, KGMOA upholds a six-decade legacy of professional solidarity, members welfare and commitment to public healthcare, guided by its motto, “For the Members, For the Society.”
 
             </p>
           </div>
@@ -1102,7 +1102,7 @@ const handleSubmitRegistration = async () => {
             </p>
             <p className="text-[#0F2342]/80 text-base sm:text-lg leading-relaxed">
               Welcome to <strong>AARAVAM 2027</strong>, the prestigious 60th State Annual Conference of the{' '}
-              <strong>Kerala Government Medical Officer&apos;s Association</strong>, proudly hosted by{' '}
+              <strong>Kerala Government Medical Officers&apos; Association</strong>, proudly hosted by{' '}
               <strong>KGMOA Pathanamthitta</strong> at the Vijaya International Convention Centre, Thiruvalla.
               Join medical officers from across all 14 districts for two enriching days of academic sessions,
               professional discussions, association activities, and vibrant cultural celebrations.
@@ -1176,7 +1176,7 @@ const handleSubmitRegistration = async () => {
           </div>
         </div>
       </section>
-
+      <KasavuBorder />
       {/* 4. EVENT PROGRAMME SECTION */}
       <section id="programme" className="py-20 sm:py-24 px-4 sm:px-6 lg:px-8 bg-[#f7efe0] relative min-h-screen flex items-center justify-center overflow-hidden">
         <div
@@ -1235,7 +1235,7 @@ const handleSubmitRegistration = async () => {
                 <div className="bg-[#01499E] px-6 py-4 flex items-center justify-between">
                   <div className="flex items-center gap-3">
                     <Building2 className="w-5 h-5 text-[#d5a43d]" />
-                    <h3 className="font-display text-xl font-bold text-[#EEF0FD]">HALL 1</h3>
+                    <h3 className="font-display text-xl font-bold text-[#EEF0FD]">Dr CC Babu Memorial Hall</h3>
                   </div>
                   <span className="text-xs font-semibold uppercase tracking-widest text-[#d5a43d]">
                     Main Auditorium
@@ -1274,7 +1274,7 @@ const handleSubmitRegistration = async () => {
                 <div className="bg-[#d5a43d] px-6 py-4 flex items-center justify-between">
                   <div className="flex items-center gap-3">
                     <Building2 className={`w-5 h-5 text-[#134a86]`} /> 
-                    <h3 className="font-display text-xl font-bold text-[#EEF0FD]">HALL 2</h3>
+                    <h4 className="font-display text-xl font-bold text-[#EEF0FD]">Dr. Rajeev K.M. Memorial Hall</h4>
                   </div>
                   <span className="text-xs font-semibold uppercase tracking-widest text-[#134a86]">
                     Parallel Venue
@@ -1312,7 +1312,7 @@ const handleSubmitRegistration = async () => {
               <div className="bg-[#d5a43d] px-6 py-4 flex items-center justify-between">
                 <div className="flex items-center gap-3">
                   <Building2 className="w-5 h-5 text-[#134a86]" />
-                  <h3 className="font-display text-xl font-bold text-[#EEF0FD]">HALL 1</h3>
+                  <h3 className="font-display text-xl font-bold text-[#EEF0FD]">Dr CC Babu Memorial Hall</h3>
                 </div>
                 <span className="text-xs font-semibold uppercase tracking-widest text-[#134a86]">
                   Main Auditorium
@@ -2349,10 +2349,11 @@ const handleSubmitRegistration = async () => {
           </div>
         </div>
       </section>
-      
+      <KasavuBorder />
       {/* 6. Committee */}
 
       <OrganisingCommitteeSection />
+      <KasavuBorder />
       {/* 7. CONTACT SECTION */}
       <section id="contact" className="py-16 sm:py-20 px-4 sm:px-6 lg:px-8 bg-[#f7efe0] border-t border-[#02B3DF]/25">
         <div className="max-w-5xl mx-auto text-center">
@@ -2405,7 +2406,7 @@ const handleSubmitRegistration = async () => {
           </div>
         </div>
       </section>
-      
+      <KasavuBorder />
 
       {/* Accommodation & Backwater Experiences */}
 
@@ -2433,10 +2434,11 @@ const handleSubmitRegistration = async () => {
           </div>
         </div>
       </section>
-
+<KasavuBorder />
       {/* 8. Venue */}
 
       <VenueLocationSection />
+
       {/* 9. FOOTER */}
       <footer className="bg-[#00285A] text-[#EEF0FD] border-t-4 border-[#02B3DF] py-12 px-4 sm:px-6 lg:px-8">
         <div className="max-w-5xl mx-auto text-center flex flex-col items-center">
@@ -2458,7 +2460,7 @@ const handleSubmitRegistration = async () => {
             60th State Annual Conference
           </p>
           <p className="text-sm text-[#EEF0FD]/80 max-w-xl mb-1">
-            Kerala Government Medical Officer&apos;s Association
+            Kerala Government Medical Officers&apos; Association
           </p>
           <p className="text-xs sm:text-sm text-[#02B3DF]/90 mb-4">
             23–24 January 2027 · Vijaya International Convention Centre, Thiruvalla
