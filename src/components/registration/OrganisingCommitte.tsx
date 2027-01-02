@@ -23,7 +23,7 @@ const COMMITTEE_WINGS: CommitteeWing[] = [
     members: [
       { id: 'p1', name: 'Dr. Sunil P K', designation: 'State president', photoUrl: '/committee/p1.webp' },
       { id: 'p2', name: 'Dr. Jobin G Joseph', designation: 'State secretary', photoUrl: '/committee/p2.webp' },
-      { id: 'p3', name: 'Dr. Anoop V S', designation: 'State Treasurer', photoUrl: '/committee/p3.webp' },
+      { id: 'p3', name: 'Dr. Anoop V S', designation: 'State Treasurer', photoUrl: '/committee/pp3.webp' },
       { id: 'p4', name: 'Dr. Muraleedharan M', designation: 'Managing Editor', photoUrl: '/committee/p4.webp' },
     ],
   },

@@ -222,7 +222,7 @@ export default function Aravam() {
   const validateStep1 = () => {
     const newErrors = {};
     if (!memberInfo.name.trim()) newErrors.name = 'Name of the member is required.';
-    if (!memberInfo.penNumber.trim()) newErrors.penNumber = 'PEN Number is required.';
+    //if (!memberInfo.penNumber.trim()) newErrors.penNumber = 'PEN Number is required.';
     if (!memberInfo.institution.trim()) newErrors.institution = 'Institution is required.';
     if (!memberInfo.district) newErrors.district = 'Please select your district.';
     if (!memberInfo.kmcNumber.trim()) newErrors.kmcNumber = 'KMC/TCMC Registration Number is required.';
@@ -253,7 +253,7 @@ export default function Aravam() {
     accompanyingPersons.forEach((p, idx) => {
       if (p.isKgmoaMember === 'yes') {
         if (!p.memberName.trim()) newErrors[`acc_${idx}_memberName`] = 'Member name is required.';
-        if (!p.penNumber.trim()) newErrors[`acc_${idx}_penNumber`] = 'PEN number is required.';
+        //if (!p.penNumber.trim()) newErrors[`acc_${idx}_penNumber`] = 'PEN number is required.';
         if (!p.institution.trim()) newErrors[`acc_${idx}_institution`] = 'Institution is required.';
         if (!p.district) newErrors[`acc_${idx}_district`] = 'District is required.';
         if (!p.kmcNumber.trim()) newErrors[`acc_${idx}_kmcNumber`] = 'KMC/TCMC number is required.';
@@ -1471,7 +1471,7 @@ const handleSubmitRegistration = async () => {
                   {/* PEN Number */}
                   <div>
                     <label className="block text-sm font-semibold text-[#0F2342] mb-1.5">
-                      PEN Number <span className="text-[#01499E]">*</span>
+                      PEN Number 
                     </label>
                     <input
                       type="text"
