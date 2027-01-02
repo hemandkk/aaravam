@@ -1143,14 +1143,14 @@ const handleSubmitRegistration = async () => {
               {
                 icon: HeartPulse,
                 accent: 'bg-[#b58b35]',
-                tag: 'Knowledge',
-                title: 'Expo & Innovation',
+                tag: 'Medi Expo',
+                title: 'Exhibition & Innovation',
                 desc: 'Explore an exciting showcase of products, innovations, and services from leading brands and organisations. Discover new ideas, interact with exhibitors, and experience a vibrant exhibition space at AARAVAM 2027.'
               },
               {
                 icon: Music,
                 accent: 'bg-[#01499E]',
-                tag: 'Culture',
+                tag: 'Culturals',
                 title: 'Music Night & Gala Banquet',
                 desc: 'Celebrate unity and Kerala’s rich cultural heritage with an unforgettable evening of music, performances, and dining.'
               }
